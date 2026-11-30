@@ -285,7 +285,7 @@ export function WebsiteDetailsSection({
 
     const colW = isMobile ? vw / 2 : vw / 3;
     const panelW = isMobile ? vw : Math.round(vw * (vw < 1100 ? 0.58 : 2 / 3));
-    const panelH = isMobile ? Math.round(vh * 0.56) : vh;
+    const panelH = isMobile ? Math.round(vh * 0.6) : vh;
 
     layoutRef.current = {
       vw,
@@ -617,7 +617,7 @@ export function WebsiteDetailsSection({
 
               {/* Row 1: title + counter */}
               <div className="flex items-start justify-between gap-6">
-                <h2 className="font-medium leading-[0.9] tracking-[-0.01em] text-[#012169] text-[min(13vw,8vh)] md:text-[min(7.4vw,14vh)]">
+                <h2 className="font-medium leading-[0.9] tracking-[-0.01em] text-[#012169] text-[min(11vw,6.5vh)] md:text-[min(7.4vw,14vh)]">
                   <span className="-mx-[0.15em] block overflow-hidden px-[0.15em] pb-[0.06em]">
                     <span
                       ref={(el) => {
@@ -650,7 +650,7 @@ export function WebsiteDetailsSection({
               </div>
 
               {/* Row 2: details (left) + featured list (right) */}
-              <div className="mt-[min(40px,4vh)] grid flex-1 grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-6 md:gap-12 min-h-0 overflow-hidden">
+              <div className="mt-[min(16px,2.5vh)] md:mt-[min(40px,4vh)] grid flex-1 grid-cols-1 md:grid-cols-[minmax(0,1fr)_auto] gap-6 md:gap-12 min-h-0 overflow-hidden">
                 <div
                   ref={(el) => {
                     metaRefs.current[1] = el;
@@ -674,12 +674,12 @@ export function WebsiteDetailsSection({
                       animate={{ opacity: 1, y: 0 }}
                       exit={{ opacity: 0, y: -10 }}
                       transition={{ duration: 0.45, ease: EASE }}
-                      className="mt-[min(28px,3vh)] max-w-[560px]"
+                      className="mt-3 md:mt-[min(28px,3vh)] max-w-[560px]"
                     >
-                      <h3 className="text-[clamp(24px,3.8vh,40px)] font-semibold leading-tight tracking-[-0.02em] text-[#012169]">
+                      <h3 className="line-clamp-2 md:line-clamp-none text-[20px] md:text-[clamp(24px,3.8vh,40px)] font-semibold leading-tight tracking-[-0.02em] text-[#012169]">
                         {active.title}
                       </h3>
-                      <p className="mt-2 line-clamp-3 text-[clamp(16px,2.4vh,21px)] leading-relaxed text-[#012169]/70">
+                      <p className="mt-1.5 md:mt-2 line-clamp-4 md:line-clamp-3 text-[14px] md:text-[clamp(16px,2.4vh,21px)] leading-relaxed text-[#012169]/70">
                         {active.leadText}
                       </p>
                     </motion.div>
@@ -730,7 +730,7 @@ export function WebsiteDetailsSection({
                 ref={(el) => {
                   metaRefs.current[3] = el;
                 }}
-                className="mt-4 flex items-end justify-between text-xs sm:text-sm tracking-[0.06em] text-[#012169]"
+                className="mt-3 md:mt-4 flex items-end justify-between gap-3 text-[11px] sm:text-sm tracking-[0.06em] text-[#012169]"
               >
                 <span>The Property Franchise + Commercial Network</span>
                 <span>©2026</span>

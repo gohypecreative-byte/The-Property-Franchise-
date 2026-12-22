@@ -22,19 +22,19 @@ interface HeroFrameSceneProps {
 }
 
 // --------------------------------------------------------------------------
-// Image sequence configuration: 1920x1080 frames from hero_frames/video_frames
+// Image sequence configuration: 1920x1080 frames from public/hero frames
 // --------------------------------------------------------------------------
-const FRAME_COUNT = 188;
+const FRAME_COUNT = 334;
 const FRAME_W = 1920;
 const FRAME_H = 1080;
-const frameSrc = (i: number) => `/hero_frames/video_frames/frame_${String(i + 1).padStart(4, "0")}.webp`;
+const frameSrc = (i: number) => `/hero%20frames/frame_${String(i + 1).padStart(4, "0")}.webp`;
 // Source frames are 1920x1080, so a canvas larger than this only costs
 // fill-rate without adding detail. Cap the backing store width.
 const MAX_CANVAS_W = 1920;
 
 // The whole sequence is scroll-scrubbed (no autoplay): ship approach over the
 // ocean, push-in through the dome, then into the bridge. Scrolling up reverses it.
-const CABIN_END_FRAME = 187; // frame_0188: final bridge shot the crew CTAs are positioned against
+const CABIN_END_FRAME = 333; // frame_0334: final bridge shot the crew CTAs are positioned against
 // Scroll progress at which the final frame is reached; the rest is a short
 // hold so the last bit of scroll doesn't nudge the camera.
 const SCRUB_END_PROGRESS = 0.97;
@@ -65,9 +65,9 @@ interface CrewHotspot {
 // CTAs fade in one after another while the user scrolls into the bridge,
 // driven by the frame index so they stay in sync with the picture (and fade
 // back out in reverse when scrolling up).
-const REVEAL_START_FRAME = 96; // crew are clearly visible from here
-const REVEAL_SPAN = 9;         // frames each CTA takes to fade in
-const REVEAL_STAGGER = 3;      // frames between consecutive CTAs
+const REVEAL_START_FRAME = 175; // crew are clearly visible inside the bridge from here
+const REVEAL_SPAN = 14;         // frames each CTA takes to fade in
+const REVEAL_STAGGER = 5;       // frames between consecutive CTAs
 // CTAs become clickable (and the mobile dock appears) once most are visible
 const CREW_READY_FRAME = REVEAL_START_FRAME + REVEAL_SPAN;
 
@@ -100,14 +100,14 @@ const CREW: CrewHotspot[] = [
     icon: Film,
     tagColor: "#E4002B",
     badgeNumber: "01",
-    // Officer at the back-left console (behind the foreground navigator)
-    left: 14,
-    top: 50,
-    width: 10,
-    height: 26,
-    buttonLeft: 21,
-    buttonTop: 47,
-    track: [[99, 24.5, 48.5], [112, 24, 48], [143, 23, 47.5]],
+    // Seated officer at the left-hand console
+    left: 2,
+    top: 34,
+    width: 26,
+    height: 62,
+    buttonLeft: 17,
+    buttonTop: 62,
+    track: [[169, 29, 55], [189, 23, 56], [219, 19, 59], [239, 18, 60]],
   },
   {
     key: "navigator",
@@ -118,16 +118,14 @@ const CREW: CrewHotspot[] = [
     icon: Building2,
     tagColor: "#E4002B",
     badgeNumber: "03",
-    // Foreground officer, bottom-left. Rendered after the archivist so this
-    // hotspot wins where the two overlap. Label sits on the chest because
-    // above the head would cover the archivist.
-    left: 4,
-    top: 58,
-    width: 32,
-    height: 42,
-    buttonLeft: 26,
-    buttonTop: 82,
-    track: [[99, 29, 76], [127, 28.5, 80], [159, 27.5, 81]],
+    // Standing officer at the back-right console
+    left: 60,
+    top: 25,
+    width: 14,
+    height: 40,
+    buttonLeft: 66,
+    buttonTop: 40,
+    track: [[169, 62, 42], [189, 65, 41], [219, 66, 40], [239, 66, 40]],
   },
   {
     key: "captain",
@@ -138,14 +136,14 @@ const CREW: CrewHotspot[] = [
     icon: Play,
     tagColor: "#E4002B",
     badgeNumber: "02",
-    // Captain at the centre command desk
-    left: 43,
-    top: 48,
-    width: 24,
-    height: 42,
-    buttonLeft: 55,
-    buttonTop: 45,
-    track: [[99, 55, 44.5]],
+    // Captain seated at the centre command chair
+    left: 33,
+    top: 28,
+    width: 34,
+    height: 68,
+    buttonLeft: 50,
+    buttonTop: 62,
+    track: [[169, 50, 56], [189, 50, 57], [219, 50, 60], [239, 50, 61]],
   },
   {
     key: "comms",
@@ -156,14 +154,14 @@ const CREW: CrewHotspot[] = [
     icon: Mail,
     tagColor: "#E4002B",
     badgeNumber: "04",
-    // Officer with headset at the right-hand console
-    left: 72,
-    top: 51,
-    width: 18,
-    height: 40,
-    buttonLeft: 81,
-    buttonTop: 49,
-    track: [[99, 75, 50], [143, 77, 49.5], [175, 79, 49]],
+    // Seated officer at the right-hand console
+    left: 74,
+    top: 34,
+    width: 24,
+    height: 62,
+    buttonLeft: 84,
+    buttonTop: 62,
+    track: [[169, 73, 55], [189, 79, 57], [219, 82, 59], [239, 83, 60]],
   },
 ];
 
@@ -498,9 +496,8 @@ export function HeroFrameScene({
         className="absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar touch-pan-y"
         style={{ WebkitOverflowScrolling: "touch" }}
       >
-        {/* Taller track: all 188 frames are scrubbed now (was ~112 + autoplay),
-            so this keeps roughly the same scroll distance per frame. */}
-        <div ref={trackRef} className="relative h-[360vh]">
+        {/* Taller track: all 334 frames are scrubbed smoothly across the scroll range. */}
+        <div ref={trackRef} className="relative h-[460vh]">
           <div className="sticky top-0 h-[100dvh] w-full overflow-hidden">
             {/* Frame sequence canvas and HUD elements scaled together */}
             <div ref={sceneRef} className="absolute inset-0 will-change-transform">

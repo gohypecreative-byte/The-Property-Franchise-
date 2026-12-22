@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { scifiAudio } from "@/lib/audio";
 import { Play, Film, Building2, Mail } from "lucide-react";
+import { HeroIntro } from "./HeroIntro";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -38,6 +39,10 @@ const CABIN_END_FRAME = 333; // frame_0334: final bridge shot the crew CTAs are 
 // Scroll progress at which the final frame is reached; the rest is a short
 // hold so the last bit of scroll doesn't nudge the camera.
 const SCRUB_END_PROGRESS = 0.97;
+// Frames that must be loaded before the intro opens onto the hero.
+const READY_FRAMES = 60;
+// Never hold the intro longer than this on a slow connection.
+const READY_TIMEOUT_MS = 8000;
 
 interface CrewHotspot {
   key: string;
@@ -191,6 +196,7 @@ export function HeroFrameScene({
   const [crewReady, setCrewReady] = useState(false);
   const [hovered, setHovered] = useState<string | null>(null);
   const [firstLoaded, setFirstLoaded] = useState(false);
+  const [framesReady, setFramesReady] = useState(false);
 
   // --------------------------------------------------------------------------
   // CREW CTAs: written straight to the DOM every frame (no React re-render)
@@ -316,6 +322,18 @@ export function HeroFrameScene({
   useEffect(() => {
     let isCancelled = false;
     const images: HTMLImageElement[] = new Array(FRAME_COUNT);
+    const needed = Math.min(READY_FRAMES, FRAME_COUNT);
+    let settledCount = 0;
+    let signalled = false;
+    const signalReady = () => {
+      if (signalled || isCancelled) return;
+      signalled = true;
+      setFramesReady(true);
+    };
+    const onSettled = () => {
+      if (++settledCount >= needed) signalReady();
+    };
+    const readyTimer = window.setTimeout(signalReady, READY_TIMEOUT_MS);
 
     const loadImage = (index: number): Promise<void> => {
       return new Promise((resolve) => {
@@ -330,13 +348,17 @@ export function HeroFrameScene({
               if (isCancelled) return resolve();
               images[index] = img;
               if (index === 0) setFirstLoaded(true);
+              onSettled();
               // Repaint if this is the frame currently on screen (it may have
               // been showing a nearby fallback frame until now).
               if (index === Math.round(frameRef.current.index)) draw(index);
               resolve();
             });
         };
-        img.onerror = () => resolve();
+        img.onerror = () => {
+          onSettled();
+          resolve();
+        };
         img.src = frameSrc(index);
       });
     };
@@ -362,6 +384,7 @@ export function HeroFrameScene({
 
     return () => {
       isCancelled = true;
+      window.clearTimeout(readyTimer);
     };
   }, []);
 
@@ -484,13 +507,14 @@ export function HeroFrameScene({
   };
 
   return (
-    <div
-      className={`fixed inset-0 z-0 h-[100dvh] w-screen overflow-hidden bg-[#081220] transition-[opacity,transform,filter] duration-700 ease-out ${
-        isDimmed
-          ? "scale-[0.98] blur-[8px] opacity-35 brightness-75 pointer-events-none"
-          : ""
-      }`}
-    >
+    <>
+      <div
+        className={`fixed inset-0 z-0 h-[100dvh] w-screen overflow-hidden bg-[#081220] transition-[opacity,transform,filter] duration-700 ease-out ${
+          isDimmed
+            ? "scale-[0.98] blur-[8px] opacity-35 brightness-75 pointer-events-none"
+            : ""
+        }`}
+      >
       <div
         ref={scrollerRef}
         className="absolute inset-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar touch-pan-y"
@@ -624,6 +648,8 @@ export function HeroFrameScene({
           </div>
         </div>
       </div>
-    </div>
+      </div>
+      <HeroIntro ready={framesReady} />
+    </>
   );
 }

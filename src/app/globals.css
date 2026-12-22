@@ -259,10 +259,54 @@ nav, footer {
   }
 }
 
+/* ========================================================
+   Home hero intro (components/ui/HeroIntro.tsx)
+   Ported from Framing World
+   ======================================================== */
+/* Navbar waits above the screen during the intro, then slides in. */
+.navbar-shell {
+  transition: translate 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-hero-intro] .navbar-shell {
+  translate: 0 -120%;
+}
+/* Match the intro so any scrollbar gutter doesn't show as a dark strip. */
+html[data-hero-intro] {
+  background-color: #ebebea;
+}
+/* If JavaScript never runs, the intro gets out of the way on its own (HeroIntro cancels this). */
+.hero-intro {
+  animation: hero-intro-failsafe 0s linear 10s forwards;
+}
+@keyframes hero-intro-failsafe {
+  to { visibility: hidden; }
+}
+/* Brand mark builds in a few blocky steps, like a pixel reveal. */
+.hero-intro-mark {
+  animation: hero-mark-in 0.42s steps(5, end) 0.08s both;
+}
+@keyframes hero-mark-in {
+  from { clip-path: inset(0 100% 100% 0); }
+  to { clip-path: inset(0 0 0 0); }
+}
+/* The brand clears quickly as the band starts to open. */
+.hero-intro-brand {
+  transition: opacity 0.16s ease-out;
+}
+.hero-intro-brand[data-leaving] {
+  opacity: 0;
+}
+
 /* Reduced motion accessibility */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
+  }
+  .hero-intro-mark {
+    animation: none !important;
+  }
+  .navbar-shell {
+    transition-duration: 0ms !important;
   }
   *, *::before, *::after {
     animation-duration: 0.01ms !important;

@@ -11,7 +11,7 @@ interface NavigationProps {
 
 export function Navigation({ onReset }: NavigationProps) {
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-3 sm:p-6 pt-[max(12px,env(safe-area-inset-top))] pointer-events-none">
+    <nav className="navbar-shell fixed top-0 left-0 right-0 z-50 flex items-center justify-between p-3 sm:p-6 pt-[max(12px,env(safe-area-inset-top))] pointer-events-none">
       {/* Brand lockup: glass pill sitting over the 3D scene */}
       <button
         onClick={() => {
